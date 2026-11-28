@@ -1,14 +1,14 @@
 import json
 from pathlib import Path
+import sys
 
 from jsonschema import validate, ValidationError
-from syllabus_schema import SYLLABUS_SCHEMA
 
-path = (
-    Path(__file__).parent
-    / "syllabi"
-    / "TDM101 Syllabus_ai_response.txt"
-)
+root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root))
+from api.syllabus_schema import SYLLABUS_SCHEMA
+
+path = root / "syllabi" / "TDM101 Syllabus_ai_response.txt"
 
 try:
     data = json.loads(path.read_text(encoding="utf-8"))

@@ -20,11 +20,11 @@ def extract_pdf(path):
 
 
 if __name__ == "__main__":
-    folder = Path(__file__).parent / "syllabi"
+    folder = Path(__file__).resolve().parent.parent / "syllabi"
 
     if len(sys.argv) != 2:
         raise SystemExit(
-            'Usage: python extract_pdf.py "TDM101 Syllabus.pdf"'
+            'Usage: python api/extract_pdf.py "TDM101 Syllabus.pdf"'
         )
 
     pdf_path = folder / sys.argv[1]

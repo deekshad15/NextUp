@@ -1,145 +1,74 @@
 # NextUp
 
-NextUp is a student productivity project that turns course syllabi into structured assignments and deadlines. The goal is to help students organize their coursework and eventually add confirmed deadlines to Google Calendar.
+NextUp turns course syllabi into structured coursework and deadlines. The repository combines a Next.js App Router frontend with the existing Python and Flask parser. The app is an early prototype; uploads and parsed results are not yet persisted.
 
-## Project Status
-
-NextUp is currently an early Python prototype. It can extract text from a PDF, send that text to Purdue GenAI Studio, and validate the structure of the AI response.
-
-There is no user interface or Google Calendar integration yet.
-
-## Current Features
-
-- Connects to Purdue GenAI Studio using a private API key.
-- Extracts PDF text with PyMuPDF.
-- Uses `gpt-oss:120b` to identify assignments, quizzes, exams, and presentations.
-- Requests structured JSON using a defined schema.
-- Validates required fields and data types with `jsonschema`.
-- Supports unresolved deadlines and lists possible dates for review.
-
-## How It Works
-
-1. A syllabus PDF is stored locally.
-2. PyMuPDF extracts its text.
-3. Purdue GenAI Studio identifies coursework and deadline information.
-4. A validator checks the response against the schema.
-5. The extracted information is manually reviewed for accuracy.
-
-Schema validation checks the output format. It does not guarantee that dates are correct or that every assignment was found.
-
-## Technologies
-
-- Python
-- Purdue GenAI Studio
-- PyMuPDF
-- Requests
-- python-dotenv
-- jsonschema
-
-## Project Files
-
-| File | Purpose |
-| --- | --- |
-| `test_genai.py` | Tests API access and a simple AI response |
-| `extract_pdf.py` | Extracts text from the test syllabus |
-| `parse_syllabus.py` | Sends extracted text to the AI |
-| `syllabus_schema.py` | Defines the expected response structure |
-| `validate_output.py` | Validates the saved AI response |
-| `evaluation_notes.md` | Records findings and known issues |
-| `requirements.txt` | Lists Python dependencies |
-
-## Local Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/deekshad15/NextUp.git
-cd NextUp
-```
-
-### 2. Create and activate a virtual environment
-
-On macOS or Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 4. Configure API access
-
-Get an API key from your Purdue GenAI Studio account.
-
-Create a `.env` file in the project root:
+## Architecture
 
 ```text
-GENAI_API_KEY=your_actual_api_key
+Browser
+  └─ Next.js App Router (app/)
+       └─ /api/* → Flask Python function (api/index.py)
+                       ├─ PyMuPDF extracts syllabus text locally
+                       └─ Purdue GenAI Studio extracts structured items
+                          validated by api/syllabus_schema.py
 ```
 
-The `.env` file is excluded from Git. Never commit an API key.
+Vercel serves the Next.js app and Flask function from one project. Supabase Auth handles sign-in, and the profile migration stores the Google refresh token needed for calendar access. Coursework persistence is not implemented yet.
 
-### 5. Test the connection
+Google sign-in uses Supabase Auth. The OAuth callback saves the Google refresh token in the server-only `profiles` table. The browser-facing Supabase roles cannot read that table; server code accesses it with `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Local setup
+
+Requirements: Node.js 20.9 or newer, Python 3.9 or newer for local Flask development, and the Vercel CLI. Vercel uses Python 3.12, pinned in `.python-version`.
+
+1. Install JavaScript dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Install Python dependencies, preferably in a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   ```
+
+3. Copy `.env.example` to `.env.local` and fill in the values. Keep local env files out of Git. The parser reads `GENAI_API_KEY` from `.env` or `.env.local` when run directly.
+
+4. Start Flask in one terminal:
+
+   ```bash
+   python -m api.index
+   ```
+
+5. Start Next.js and Vercel in a second terminal:
+
+   ```bash
+   vercel dev
+   ```
+
+   Open the local URL printed by Vercel. In development, Next.js forwards `/api/*` to Flask on port 5328. Production requests go to the Vercel Python function. `GET /api/health` returns `{"status":"ok"}`.
+
+## Deploy
+
+The GitHub repository is connected to a Vercel Hobby project. Pushes to the production branch deploy automatically, and pull requests receive preview deployments. The current production deployment is [nextup-deeksha-s-vercel.vercel.app](https://nextup-deeksha-s-vercel.vercel.app). Configure `GENAI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_SITE_URL` in the Vercel project’s environment settings. `NEXT_PUBLIC_SITE_URL` should be the deployed origin, without a trailing slash. Never commit actual credentials. The Supabase service-role key and Google client secret must remain server-only.
+
+In Google Cloud, enable the Google Calendar API, configure the OAuth consent screen as External and in Testing, and add teammate accounts as test users. Create a Web OAuth client and add the Supabase Auth callback URL shown in the Supabase Google provider settings as an authorized redirect URI. Then enable Google in Supabase Auth with that client ID and secret. Apply the profile migration with `supabase db push` before testing sign-in. Add the deployed callback URL (`https://<your-domain>/auth/callback`) to Supabase Auth's redirect URL allowlist.
+
+## Evaluation helpers
+
+Evaluation scripts live in `eval/` and use labeled files under the local `syllabi/` directory. Syllabi and extracted outputs are private inputs and are excluded from Git.
 
 ```bash
-python test_genai.py
+python eval/check_ground_truth.py
+python eval/compare_results.py
+python eval/validate_output.py
 ```
 
-### 6. Add a syllabus and run the prototype
+Schema validation checks structure, not extraction accuracy. Accuracy requires comparison with labeled syllabus data. See [evaluation_notes.md](evaluation_notes.md) for current findings and limitations.
 
-Create a `syllabi` folder in the project root and place your PDF inside it.
+## Data handling
 
-The scripts currently use the filename `ENTR200 Syllabus.pdf`. To use a different filename, update the paths in `extract_pdf.py`, `parse_syllabus.py`, and `validate_output.py`.
-
-Run these commands in order:
-
-```bash
-python extract_pdf.py
-python parse_syllabus.py
-python validate_output.py
-```
-
-Extracted text and AI responses are saved in `syllabi/`.
-
-## Initial Findings
-
-Testing has started with one ENTR 200 syllabus.
-
-- Text extraction initially mixed class dates with assignment deadlines.
-- Extracting text blocks improved the reading order for the inspected section.
-- The AI identified a genuine conflict between two Project 1 deadlines.
-- The latest inspected response kept alternative presentation dates in one item.
-- All 17 items in that response passed schema validation.
-
-Full accuracy and completeness have not yet been evaluated. Findings are recorded in `evaluation_notes.md`.
-
-## Known Limitations
-
-- Scripts currently use fixed filenames for one syllabus.
-- Scanned PDFs and OCR are not supported yet.
-- Other layouts and departments have not been tested.
-- Dates, timezones, and grade weights still require manual review.
-- Conflicting or ambiguous dates require student confirmation.
-- Model responses can vary between runs.
-
-## Next Steps
-
-- Collect 15–20 syllabi across departments and course levels.
-- Hand-label 3–5 syllabi to create an evaluation dataset.
-- Compare PDF extraction libraries and add support for scans.
-- Compare Purdue GenAI Studio with a second provider.
-- Measure extraction accuracy, response time, and cost.
-- Integrate validation into the parsing workflow.
-- Add Google Calendar authorization and event creation.
-- Build a review interface before exporting deadlines.
-
-## Data Handling
-
-API keys, syllabus PDFs, extracted text, and AI responses are excluded from Git.
-
-PDF text extraction runs locally. Running `parse_syllabus.py` sends the extracted syllabus text to Purdue GenAI Studio.
+PDF text extraction runs locally. Parsing sends extracted syllabus text to Purdue GenAI Studio. Do not commit PDFs, extracted text, AI responses, or API keys.

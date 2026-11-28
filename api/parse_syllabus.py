@@ -7,10 +7,14 @@ import requests
 from dotenv import load_dotenv
 from jsonschema import validate
 
-from syllabus_schema import SYLLABUS_SCHEMA
+if __package__:
+    from .syllabus_schema import SYLLABUS_SCHEMA
+else:
+    from syllabus_schema import SYLLABUS_SCHEMA
 
-folder = Path(__file__).parent
+folder = Path(__file__).resolve().parent.parent
 load_dotenv(folder / ".env")
+load_dotenv(folder / ".env.local")
 
 SYSTEM_PROMPT = (
     "Extract assignments, exams, quizzes, and presentations "
@@ -104,7 +108,7 @@ def parse_syllabus(text):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(
-            'Usage: python parse_syllabus.py "TDM101 Syllabus_extracted.txt"'
+            'Usage: python api/parse_syllabus.py "TDM101 Syllabus_extracted.txt"'
         )
 
     input_path = folder / "syllabi" / sys.argv[1]

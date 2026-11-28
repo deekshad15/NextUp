@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-path = Path(__file__).parent / "syllabi" / "ENTR200_ground_truth.csv"
+path = Path(__file__).resolve().parent.parent / "syllabi" / "ENTR200_ground_truth.csv"
 
 expected_headers = [
     "Syllabus ID", "Item Title", "Type", "Event Kind",

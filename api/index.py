@@ -3,11 +3,25 @@ from tempfile import TemporaryDirectory
 
 from flask import Flask, render_template, request
 
-from extract_pdf import extract_pdf
-from parse_syllabus import parse_syllabus
+if __package__:
+    from .extract_pdf import extract_pdf
+    from .parse_syllabus import parse_syllabus
+else:
+    from extract_pdf import extract_pdf
+    from parse_syllabus import parse_syllabus
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder="../templates",
+    static_folder="../static"
+)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+
+
+@app.get("/api/health")
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 @app.route("/")
@@ -75,4 +89,4 @@ def too_large(error):
 
 
 if __name__ == "__main__":
-    app.run(port=5001, debug=True)
+    app.run(port=5328)

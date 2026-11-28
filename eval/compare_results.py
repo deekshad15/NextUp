@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-folder = Path(__file__).parent / "syllabi"
+folder = Path(__file__).resolve().parent.parent / "syllabi"
 
 with (folder / "ENTR200_ground_truth.csv").open(
     encoding="utf-8-sig", newline=""
