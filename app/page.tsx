@@ -1,5 +1,6 @@
 import { signInWithGoogle, signOut } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
+import Image from "next/image";
 import Link from "next/link";
 
 export default async function Home({
@@ -32,8 +33,9 @@ export default async function Home({
     <main className="min-h-screen bg-[#f7f7f3] px-6 py-8 text-[#1d2b24] sm:px-12 sm:py-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-6xl flex-col">
         <header className="flex items-center justify-between">
-          <Link href="/" className="text-xl font-semibold tracking-tight">
-            NextUp<span className="text-[#59846a]">.</span>
+          <Link href="/" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+            <Image src="/nextup-logo.png" alt="" width={40} height={40} priority />
+            <span>NextUp<span className="text-[#59846a]">.</span></span>
           </Link>
           {user ? (
             <div className="flex items-center gap-3">

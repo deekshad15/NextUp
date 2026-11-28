@@ -1,6 +1,7 @@
 import { signOut } from "@/app/actions";
 import CalendarDashboard from "@/app/dashboard/calendar-dashboard";
 import { createClient } from "@/lib/supabase/server";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -24,8 +25,9 @@ export default async function Dashboard({
     <main className="min-h-screen bg-[#f7f7f3] px-4 py-5 text-[#1d2b24] sm:px-8 sm:py-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-semibold tracking-tight">
-            NextUp<span className="text-[#59846a]">.</span>
+          <Link href="/" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+            <Image src="/nextup-logo.png" alt="" width={40} height={40} priority />
+            <span>NextUp<span className="text-[#59846a]">.</span></span>
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden max-w-56 truncate text-sm text-[#587063] sm:inline">{user.email}</span>
