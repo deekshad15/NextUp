@@ -37,6 +37,12 @@ export default async function Home({
           </Link>
           {user ? (
             <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard"
+                className="rounded-full bg-[#395744] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#294335]"
+              >
+                Open dashboard
+              </Link>
               <span className="hidden text-sm text-[#587063] sm:inline">{user.email}</span>
               <form action={signOut}>
                 <button className="rounded-full border border-[#dce3dc] px-4 py-2 text-sm font-medium text-[#395744] hover:bg-white">
@@ -44,16 +50,16 @@ export default async function Home({
                 </button>
               </form>
             </div>
-          ) : isSupabaseConfigured ? (
+          ) : (
             <form action={signInWithGoogle}>
-              <button className="rounded-full bg-[#395744] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#294335]">
+              <button
+                disabled={!isSupabaseConfigured}
+                title={isSupabaseConfigured ? undefined : "Google sign-in is not configured yet."}
+                className="rounded-full bg-[#395744] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#294335] disabled:cursor-not-allowed disabled:opacity-60"
+              >
                 Sign in with Google
               </button>
             </form>
-          ) : (
-            <span className="rounded-full border border-[#dce3dc] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#587063]">
-              Coursework, organized
-            </span>
           )}
         </header>
 
