@@ -25,6 +25,10 @@ export async function GET(request: NextRequest) {
     );
 
     if (profileError) {
+      console.error("Supabase profile upsert failed", {
+        code: profileError.code,
+        message: profileError.message,
+      });
       destination.searchParams.set("auth", "profile-error");
       return NextResponse.redirect(destination);
     }
