@@ -4,8 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const destination = new URL("/", request.url);
+  const destination = new URL("/dashboard", request.url);
   if (!code) {
+    destination.pathname = "/";
     destination.searchParams.set("auth", "error");
     return NextResponse.redirect(destination);
   }
@@ -13,6 +14,7 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error || !data.user) {
+    destination.pathname = "/";
     destination.searchParams.set("auth", "error");
     return NextResponse.redirect(destination);
   }
@@ -29,11 +31,11 @@ export async function GET(request: NextRequest) {
         code: profileError.code,
         message: profileError.message,
       });
-      destination.searchParams.set("auth", "profile-error");
+      destination.searchParams.set("calendarAuth", "profile-error");
       return NextResponse.redirect(destination);
     }
   } else {
-    destination.searchParams.set("auth", "missing-refresh-token");
+    destination.searchParams.set("calendarAuth", "missing-refresh-token");
   }
 
   return NextResponse.redirect(destination);

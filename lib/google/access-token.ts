@@ -4,6 +4,15 @@ type GoogleTokenResponse = {
   error?: string;
 };
 
+export class GoogleAuthorizationError extends Error {
+  readonly needsReconnect = true;
+
+  constructor() {
+    super("Google authorization needs to be renewed.");
+    this.name = "GoogleAuthorizationError";
+  }
+}
+
 export async function getGoogleAccessToken(refreshToken: string) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -26,6 +35,7 @@ export async function getGoogleAccessToken(refreshToken: string) {
 
   const data = (await response.json()) as GoogleTokenResponse;
   if (!response.ok || !data.access_token) {
+    if (data.error === "invalid_grant") throw new GoogleAuthorizationError();
     throw new Error("Google access token refresh failed.");
   }
 

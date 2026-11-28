@@ -1,0 +1,43 @@
+import { signOut } from "@/app/actions";
+import CalendarDashboard from "@/app/dashboard/calendar-dashboard";
+import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+export default async function Dashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ calendarAuth?: string }>;
+}) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/");
+
+  const params = await searchParams;
+  const authNotice = params.calendarAuth === "profile-error"
+    ? "Google sign-in succeeded, but NextUp could not save calendar access. Reconnect Google to try again."
+    : params.calendarAuth === "missing-refresh-token"
+      ? "Google did not return calendar access. Reconnect Google to grant Calendar permission."
+      : undefined;
+
+  return (
+    <main className="min-h-screen bg-[#f7f7f3] px-4 py-5 text-[#1d2b24] sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-7xl">
+        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <Link href="/" className="text-xl font-semibold tracking-tight">
+            NextUp<span className="text-[#59846a]">.</span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-56 truncate text-sm text-[#587063] sm:inline">{user.email}</span>
+            <form action={signOut}>
+              <button className="rounded-full border border-[#dce3dc] px-4 py-2 text-sm font-medium text-[#395744] hover:bg-white">
+                Sign out
+              </button>
+            </form>
+          </div>
+        </header>
+        <CalendarDashboard authNotice={authNotice} />
+      </div>
+    </main>
+  );
+}
