@@ -1,8 +1,59 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { fetchGoogleCalendars, CalendarListError } from "../lib/google/calendar-list.ts";
 import { fetchCalendarEvents, CalendarEventsError } from "../lib/google/calendar-events.ts";
 import { getUserGoogleAccessToken } from "../lib/google/calendar-server.ts";
 import { eventsByDay, getWeekRange } from "../lib/google/calendar-time.ts";
+import { GOOGLE_OAUTH_SCOPES, GOOGLE_OAUTH_SCOPE_PARAMETER } from "../lib/google/scopes.ts";
+import { saveGoogleRefreshToken } from "../lib/google/save-refresh-token.ts";
+
+test("requests only Google identity and read-only Calendar scopes", () => {
+  assert.deepEqual(GOOGLE_OAUTH_SCOPES, [
+    "openid",
+    "email",
+    "profile",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+    "https://www.googleapis.com/auth/calendar.events.readonly",
+  ]);
+  assert.equal(GOOGLE_OAUTH_SCOPE_PARAMETER, GOOGLE_OAUTH_SCOPES.join(" "));
+  const calendarScopes = GOOGLE_OAUTH_SCOPES.filter((scope) => scope.includes("/auth/calendar."));
+  assert.ok(calendarScopes.every((scope) => scope.endsWith(".readonly")));
+});
+
+test("calendar listing uses a read-only GET request and reconnects after revoked access", async () => {
+  let requestMethod = "";
+  const items = await fetchGoogleCalendars("access-token", async (_input, init) => {
+    requestMethod = init?.method ?? "";
+    return Response.json({ items: [{ id: "primary", primary: true }] });
+  });
+  assert.equal(requestMethod, "GET");
+  assert.deepEqual(items, [{ id: "primary", primary: true }]);
+
+  await assert.rejects(
+    fetchGoogleCalendars("access-token", async () => new Response(null, { status: 401 })),
+    (error: unknown) => error instanceof CalendarListError && error.needsReconnect,
+  );
+});
+
+test("replacing a saved Google refresh token uses an upsert and does not return the token", async () => {
+  let storedToken = "previous-token";
+  let conflictTarget = "";
+  const adminClient = {
+    from: () => ({
+      upsert: async (values: { id: string; google_refresh_token: string }, options: { onConflict: string }) => {
+        conflictTarget = options.onConflict;
+        storedToken = values.google_refresh_token;
+        return { error: null };
+      },
+    }),
+  };
+
+  const result = await saveGoogleRefreshToken(adminClient, "user-a", "replacement-token");
+  assert.equal(storedToken, "replacement-token");
+  assert.equal(conflictTarget, "id");
+  assert.deepEqual(result, { ok: true });
+  assert.equal(JSON.stringify(result).includes("replacement-token"), false);
+});
 
 test("rejects unauthenticated requests before loading any Google credential", async () => {
   let profileReads = 0;
@@ -67,11 +118,11 @@ test("uses timezone-aware exclusive week boundaries across daylight saving time"
   assert.equal(range.timeMax, "2026-03-09T07:00:00.000Z");
 });
 
-test("requests expanded recurring instances, paginates, and passes the selected date range", async () => {
-  const requests: URL[] = [];
-  const fetcher: typeof fetch = async (input) => {
+test("requests expanded recurring instances with GET, paginates, and passes the selected date range", async () => {
+  const requests: { url: URL; method?: string }[] = [];
+  const fetcher: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
-    requests.push(url);
+    requests.push({ url, method: init?.method });
     if (requests.length === 1) {
       return Response.json({ items: [{ id: "instance-1" }], nextPageToken: "page-2" });
     }
@@ -87,12 +138,13 @@ test("requests expanded recurring instances, paginates, and passes the selected 
   });
   assert.deepEqual(events.map((event) => event.id), ["instance-1", "instance-2"]);
   assert.equal(requests.length, 2);
-  assert.equal(requests[0].searchParams.get("singleEvents"), "true");
-  assert.equal(requests[0].searchParams.get("orderBy"), "startTime");
-  assert.equal(requests[0].searchParams.get("timeMin"), "2026-03-02T08:00:00.000Z");
-  assert.equal(requests[0].searchParams.get("timeMax"), "2026-03-09T07:00:00.000Z");
-  assert.equal(requests[1].searchParams.get("pageToken"), "page-2");
-  assert.match(requests[0].pathname, /student%40example\.com/);
+  assert.equal(requests[0].url.searchParams.get("singleEvents"), "true");
+  assert.equal(requests[0].url.searchParams.get("orderBy"), "startTime");
+  assert.equal(requests[0].url.searchParams.get("timeMin"), "2026-03-02T08:00:00.000Z");
+  assert.equal(requests[0].url.searchParams.get("timeMax"), "2026-03-09T07:00:00.000Z");
+  assert.equal(requests[1].url.searchParams.get("pageToken"), "page-2");
+  assert.match(requests[0].url.pathname, /student%40example\.com/);
+  assert.deepEqual(requests.map((request) => request.method), ["GET", "GET"]);
 });
 
 test("surfaces Google event request errors without response bodies or credentials", async () => {

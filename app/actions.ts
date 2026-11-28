@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { GOOGLE_OAUTH_SCOPE_PARAMETER } from "@/lib/google/scopes";
 import { createClient } from "@/lib/supabase/server";
 
 async function getSiteOrigin() {
@@ -21,7 +22,7 @@ export async function signInWithGoogle() {
     provider: "google",
     options: {
       redirectTo: `${await getSiteOrigin()}/auth/callback`,
-      scopes: "https://www.googleapis.com/auth/calendar",
+      scopes: GOOGLE_OAUTH_SCOPE_PARAMETER,
       queryParams: {
         access_type: "offline",
         prompt: "consent",

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { saveGoogleRefreshToken } from "@/lib/google/save-refresh-token";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,15 +22,14 @@ export async function GET(request: NextRequest) {
 
   const refreshToken = data.session?.provider_refresh_token;
   if (refreshToken) {
-    const { error: profileError } = await createAdminClient().from("profiles").upsert(
-      { id: data.user.id, google_refresh_token: refreshToken },
-      { onConflict: "id" },
+    const profileSave = await saveGoogleRefreshToken(
+      createAdminClient(),
+      data.user.id,
+      refreshToken,
     );
-
-    if (profileError) {
+    if (!profileSave.ok) {
       console.error("Supabase profile upsert failed", {
-        code: profileError.code,
-        message: profileError.message,
+        code: profileSave.code,
       });
       destination.searchParams.set("calendarAuth", "profile-error");
       return NextResponse.redirect(destination);

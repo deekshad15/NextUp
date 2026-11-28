@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getGoogleAccessToken } from "@/lib/google/access-token";
+import { CalendarListError, fetchGoogleCalendars } from "@/lib/google/calendar-list";
 import { getUserGoogleAccessToken } from "@/lib/google/calendar-server.ts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -26,34 +27,21 @@ export async function GET() {
   }
 
   try {
-    const response = await fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList", {
-      headers: { Authorization: `Bearer ${access.accessToken}` },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      const reconnect = response.status === 401;
-      return NextResponse.json(
-        {
-          error: "Could not fetch Google calendars.",
-          code: reconnect ? "google_reconnect_required" : "google_calendar_unavailable",
-        },
-        {
-          status: reconnect ? 401 : 502,
-          headers: { "Cache-Control": "private, no-store" },
-        },
-      );
-    }
-
-    const data = await response.json();
     return NextResponse.json(
-      { items: data.items ?? [] },
+      { items: await fetchGoogleCalendars(access.accessToken) },
       { headers: { "Cache-Control": "private, no-store" } },
     );
-  } catch {
+  } catch (error) {
+    const reconnect = error instanceof CalendarListError && error.needsReconnect;
     return NextResponse.json(
-      { error: "Could not access Google calendars.", code: "google_calendar_unavailable" },
-      { status: 502, headers: { "Cache-Control": "private, no-store" } },
+      {
+        error: "Could not access Google calendars.",
+        code: reconnect ? "google_reconnect_required" : "google_calendar_unavailable",
+      },
+      {
+        status: reconnect ? 401 : 502,
+        headers: { "Cache-Control": "private, no-store" },
+      },
     );
   }
 }

@@ -48,6 +48,7 @@ export async function fetchCalendarEvents({
     if (pageToken) url.searchParams.set("pageToken", pageToken);
 
     const response = await fetcher(url, {
+      method: "GET",
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
     });
