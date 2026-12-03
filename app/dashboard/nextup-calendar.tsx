@@ -20,11 +20,20 @@ type NextUpTask = {
   status: string;
 };
 
+function formatSavedDate(date: string | null) {
+  if (!date) return "Date to confirm";
+  const value = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(value.getTime())
+    ? date
+    : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(value);
+}
+
 export default function NextUpCalendar() {
   const [tasks, setTasks] = useState<NextUpTask[]>([]);
   const [weekStart, setWeekStart] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showAllTasks, setShowAllTasks] = useState(false);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -111,6 +120,36 @@ export default function NextUpCalendar() {
               </section>
             );
           })}
+        </div>
+      ) : null}
+
+      {!loading && !error && tasks.length ? (
+        <div className="mt-6 border-t border-[#edf0ec] pt-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h3 className="text-base font-semibold text-[#294b38]">All saved coursework</h3>
+              <p className="mt-1 text-xs text-[#819187]">Every task from every syllabus, including dates outside this week.</p>
+            </div>
+            <span className="text-xs font-medium text-[#819187]">{tasks.length} total</span>
+          </div>
+          <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            {(showAllTasks ? tasks : tasks.slice(0, 6)).map((task) => (
+              <li key={`all-${task.id}`} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#e9eee8] bg-[#fbfcfa] px-3.5 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#304a38]">{task.title}</p>
+                  <p className="mt-1 truncate text-xs text-[#718077]">{task.course_name} · {formatSavedDate(task.due_date)}{task.due_time ? ` · ${task.due_time}` : ""}</p>
+                </div>
+                {task.due_date ? (
+                  <button type="button" onClick={() => setWeekStart(getMondayDate(task.due_date!))} className="shrink-0 rounded-lg border border-[#dce3dc] px-2.5 py-1.5 text-[11px] font-semibold text-[#52715b] hover:bg-white">View week</button>
+                ) : <span className="shrink-0 rounded-full bg-[#fff3e2] px-2.5 py-1 text-[10px] font-semibold text-[#946221]">Needs date</span>}
+              </li>
+            ))}
+          </ul>
+          {tasks.length > 6 ? (
+            <button type="button" onClick={() => setShowAllTasks((value) => !value)} className="mt-3 text-xs font-semibold text-[#52715b] underline decoration-[#bfd0c1] underline-offset-4">
+              {showAllTasks ? "Show fewer" : `Show all ${tasks.length} tasks`}
+            </button>
+          ) : null}
         </div>
       ) : null}
 

@@ -274,7 +274,12 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
             </div>
           </div>
           {saveError ? <p role="alert" className="mt-3 rounded-xl border border-[#eed3ce] bg-[#fff8f6] px-3.5 py-2.5 text-sm text-[#873b31]">{saveError}</p> : null}
-          {savedCount !== null ? <p role="status" className="mt-3 rounded-xl border border-[#d7e6d8] bg-[#f1f8f1] px-3.5 py-2.5 text-sm text-[#436a4c]">{savedCount} {savedCount === 1 ? "task was" : "tasks were"} added to your NextUp calendar.</p> : null}
+          {savedCount !== null ? (
+            <p role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d7e6d8] bg-[#f1f8f1] px-3.5 py-2.5 text-sm text-[#436a4c]">
+              <span>{savedCount} {savedCount === 1 ? "task was" : "tasks were"} added to your NextUp calendar.</span>
+              {canSave ? <a href="/dashboard" className="font-semibold underline decoration-[#abc4ad] underline-offset-4">Open calendar</a> : null}
+            </p>
+          ) : null}
 
           {result.items.length ? (
             <div className="mt-5 grid gap-3 md:grid-cols-2">
