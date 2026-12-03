@@ -47,6 +47,7 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<ExtractionResult | null>(null);
   const [courseName, setCourseName] = useState("");
+  const [expandedItems, setExpandedItems] = useState<Record<number, boolean>>({});
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -59,6 +60,7 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
     setSaveError("");
     setResult(null);
     setSavedCount(null);
+    setExpandedItems({});
     if (!nextFile) return;
     if (!nextFile.name.toLowerCase().endsWith(".pdf")) {
       setFile(null);
@@ -92,6 +94,7 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
     setSaveError("");
     setResult(null);
     setSavedCount(null);
+    setExpandedItems({});
     try {
       const formData = new FormData();
       formData.append("syllabus", file);
@@ -108,11 +111,13 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
       if (!response.ok) throw new Error(body.error || "We couldn’t read this syllabus. Please try again.");
       if (!Array.isArray(body.items)) throw new Error("The syllabus could not be turned into a task list. Please try again.");
       const filename = body.filename || file.name;
+      const items = body.items;
       setResult({
         filename,
-        items: body.items,
-        review_count: body.review_count ?? body.items.filter(needsReview).length,
+        items,
+        review_count: body.review_count ?? items.filter(needsReview).length,
       });
+      setExpandedItems(Object.fromEntries(items.flatMap((item, index) => needsReview(item) ? [[index, true]] : [])));
       setCourseName(filename.replace(/\.pdf$/i, "").replace(/[_-]+/g, " "));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
@@ -141,6 +146,15 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
     } finally {
       setSaving(false);
     }
+  }
+
+  function updateItem(index: number, changes: Partial<CourseworkItem>) {
+    setResult((current) => {
+      if (!current) return current;
+      const items = current.items.map((item, itemIndex) => itemIndex === index ? { ...item, ...changes } : item);
+      return { ...current, items, review_count: items.filter(needsReview).length };
+    });
+    setSaveError("");
   }
 
   return (
@@ -266,6 +280,8 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               {result.items.map((item, index) => {
                 const review = needsReview(item);
+                const editorOpen = expandedItems[index] ?? review;
+                const exactCandidateDates = item.candidate_dates.filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date));
                 return (
                   <article key={`${item.title}-${index}`} className="rounded-2xl border border-[#e5ebe3] bg-white p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -291,6 +307,69 @@ export default function SyllabusWorkspace({ canSave = false }: { canSave?: boole
                       {item.grade_weight_percent !== null ? <span>{item.grade_weight_percent}% of grade</span> : null}
                       {item.source_pages.length ? <span>Source page{item.source_pages.length > 1 ? "s" : ""} {item.source_pages.join(", ")}</span> : null}
                     </div>
+
+                    <button
+                      type="button"
+                      aria-expanded={editorOpen}
+                      onClick={() => setExpandedItems((current) => ({ ...current, [index]: !editorOpen }))}
+                      className="mt-4 text-xs font-semibold text-[#52715b] underline decoration-[#bfd0c1] underline-offset-4 hover:text-[#294b38]"
+                    >
+                      {editorOpen ? "Hide editor" : "Review and edit details"}
+                    </button>
+
+                    {editorOpen ? (
+                      <div className="mt-4 grid gap-3 border-t border-[#edf0ec] pt-4 sm:grid-cols-2">
+                        <label className="sm:col-span-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Task name</span>
+                          <input value={item.title} onChange={(event) => updateItem(index, { title: event.target.value })} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] px-3 text-sm outline-none focus:border-[#7fa486] disabled:bg-[#f7f9f6]" />
+                        </label>
+                        <label>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Category</span>
+                          <select value={item.type} onChange={(event) => updateItem(index, { type: event.target.value as CourseworkItem["type"] })} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] bg-white px-3 text-sm disabled:bg-[#f7f9f6]">
+                            <option value="homework">Homework</option><option value="exam">Exam</option><option value="quiz">Quiz</option><option value="project">Project</option>
+                          </select>
+                        </label>
+                        <label>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Event type</span>
+                          <select value={item.event_kind} onChange={(event) => updateItem(index, { event_kind: event.target.value as CourseworkItem["event_kind"] })} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] bg-white px-3 text-sm disabled:bg-[#f7f9f6]">
+                            <option value="submission">Submission</option><option value="presentation">Presentation</option><option value="exam">Exam</option><option value="quiz">Quiz</option>
+                          </select>
+                        </label>
+                        {exactCandidateDates.length ? (
+                          <label className="sm:col-span-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Possible dates · choose one to resolve</span>
+                            <select defaultValue="" onChange={(event) => { if (event.target.value) updateItem(index, { due_date: event.target.value, candidate_dates: [] }); }} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] bg-white px-3 text-sm disabled:bg-[#f7f9f6]">
+                              <option value="">Select a suggested date…</option>
+                              {exactCandidateDates.map((candidate) => <option key={candidate} value={candidate}>{formatDueDate(candidate)}</option>)}
+                            </select>
+                          </label>
+                        ) : item.candidate_dates.length ? (
+                          <p className="sm:col-span-2 rounded-lg bg-[#fff8ed] px-3 py-2 text-xs leading-5 text-[#80642f]">
+                            The syllabus lists possible dates as text. Enter the exact confirmed date below to resolve them: {item.candidate_dates.join(", ")}
+                          </p>
+                        ) : null}
+                        <label>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Due date</span>
+                          <input type="date" value={item.due_date ?? ""} onChange={(event) => updateItem(index, { due_date: event.target.value || null, ...(event.target.value ? { candidate_dates: [] } : {}) })} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] px-3 text-sm disabled:bg-[#f7f9f6]" />
+                        </label>
+                        <label>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Due time</span>
+                          <input type="time" value={item.due_time ?? ""} onChange={(event) => updateItem(index, { due_time: event.target.value || null })} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] px-3 text-sm disabled:bg-[#f7f9f6]" />
+                        </label>
+                        <label>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Timezone</span>
+                          <input value={item.timezone ?? ""} onChange={(event) => updateItem(index, { timezone: event.target.value || null })} placeholder="Not specified" disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] px-3 text-sm disabled:bg-[#f7f9f6]" />
+                        </label>
+                        <label>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Grade weight (%)</span>
+                          <input type="number" min="0" max="100" step="0.1" value={item.grade_weight_percent ?? ""} onChange={(event) => updateItem(index, { grade_weight_percent: event.target.value === "" ? null : Number(event.target.value) })} disabled={savedCount !== null} className="mt-1 min-h-10 w-full rounded-lg border border-[#dce3dc] px-3 text-sm disabled:bg-[#f7f9f6]" />
+                        </label>
+                        <label className="sm:col-span-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#718077]">Notes from the syllabus</span>
+                          <textarea value={item.notes} onChange={(event) => updateItem(index, { notes: event.target.value })} rows={2} disabled={savedCount !== null} className="mt-1 w-full rounded-lg border border-[#dce3dc] px-3 py-2 text-sm leading-5 outline-none focus:border-[#7fa486] disabled:bg-[#f7f9f6]" />
+                        </label>
+                      </div>
+                    ) : null}
                   </article>
                 );
               })}
