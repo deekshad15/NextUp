@@ -31,24 +31,24 @@ export default async function Home({
   ];
 
   return (
-    <main className="min-h-screen bg-[#f7f7f3] px-6 py-8 text-[#1d2b24] sm:px-12 sm:py-10">
+    <main className="min-h-screen bg-[#f8f7fc] px-6 py-8 text-[#252033] sm:px-12 sm:py-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-6xl flex-col">
         <header className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
             <Image src="/nextup-logo.png" alt="" width={40} height={40} priority />
-            <span>NextUp<span className="text-[#59846a]">.</span></span>
+            <span>NextUp<span className="text-[#6847c7]">.</span></span>
           </Link>
           {user ? (
             <div className="flex items-center gap-3">
               <Link
                 href="/dashboard"
-                className="rounded-full bg-[#395744] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#294335]"
+                className="rounded-full bg-[#4b19c8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#36129b]"
               >
                 Open dashboard
               </Link>
-              <span className="hidden text-sm text-[#587063] sm:inline">{user.email}</span>
+              <span className="hidden text-sm text-[#706583] sm:inline">{user.email}</span>
               <form action={signOut}>
-                <button className="rounded-full border border-[#dce3dc] px-4 py-2 text-sm font-medium text-[#395744] hover:bg-white">
+                <button className="rounded-full border border-[#e2dced] px-4 py-2 text-sm font-medium text-[#4b19c8] hover:bg-white">
                   Sign out
                 </button>
               </form>
@@ -58,7 +58,7 @@ export default async function Home({
               <button
                 disabled={!isSupabaseConfigured}
                 title={isSupabaseConfigured ? undefined : "Google sign-in is not configured yet."}
-                className="rounded-full bg-[#395744] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#294335] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full bg-[#4b19c8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#36129b] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Sign in with Google
               </button>
@@ -74,42 +74,42 @@ export default async function Home({
 
         <section className="grid flex-1 items-center gap-14 py-20 md:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <p className="mb-6 text-sm font-semibold uppercase tracking-[0.2em] text-[#59846a]">
+            <p className="mb-6 text-sm font-semibold uppercase tracking-[0.2em] text-[#6847c7]">
               A clearer semester starts here
             </p>
             <h1 className="max-w-2xl text-5xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-7xl">
               Know what’s next in every class.
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-[#607066]">
+            <p className="mt-7 max-w-xl text-lg leading-8 text-[#756987]">
               NextUp turns course syllabi into a plan for assignments, exams,
               and deadlines. The first version is taking shape.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <a
                 href="#syllabus-demo"
-                className="rounded-full bg-[#395744] px-5 py-3 text-sm font-semibold text-white hover:bg-[#294335]"
+                className="rounded-full bg-[#4b19c8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#36129b]"
               >
                 Try the syllabus demo
               </a>
-              <span className="flex items-center gap-2 text-sm font-medium text-[#587063]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#73a481]" aria-hidden="true" />
+              <span className="flex items-center gap-2 text-sm font-medium text-[#706583]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#8a70df]" aria-hidden="true" />
                 Prototype in progress
               </span>
             </div>
           </div>
 
-          <div className="relative rounded-[2rem] bg-[#e8eee8] p-6 sm:p-9">
+          <div className="relative rounded-[2rem] bg-[#f0ecf7] p-6 sm:p-9">
             <div className="rounded-2xl bg-white p-6 shadow-[0_20px_60px_-35px_rgba(29,43,36,0.35)] sm:p-8">
-              <div className="flex items-center justify-between border-b border-[#edf0ec] pb-5">
+              <div className="flex items-center justify-between border-b border-[#f0edf4] pb-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#819187]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#8f879b]">
                     Your week
                   </p>
                   <h2 className="mt-1 text-xl font-semibold">
                     A little more in control
                   </h2>
                 </div>
-                <span className="rounded-full bg-[#eef5ee] px-3 py-1.5 text-xs font-semibold text-[#52715b]">
+                <span className="rounded-full bg-[#f1edfb] px-3 py-1.5 text-xs font-semibold text-[#5b39b8]">
                   Preview
                 </span>
               </div>
@@ -117,14 +117,14 @@ export default async function Home({
                 {steps.map(([number, title, detail]) => (
                   <div
                     key={number}
-                    className="flex gap-4 rounded-xl border border-[#edf0ec] p-4"
+                    className="flex gap-4 rounded-xl border border-[#f0edf4] p-4"
                   >
-                    <span className="pt-0.5 text-xs font-semibold text-[#86a18d]">
+                    <span className="pt-0.5 text-xs font-semibold text-[#9584d3]">
                       {number}
                     </span>
                     <div>
                       <p className="font-medium">{title}</p>
-                      <p className="mt-1 text-sm leading-6 text-[#7a8980]">
+                      <p className="mt-1 text-sm leading-6 text-[#81798f]">
                         {detail}
                       </p>
                     </div>
@@ -133,7 +133,7 @@ export default async function Home({
               </div>
             </div>
             <div
-              className="absolute -bottom-4 right-8 h-14 w-14 rounded-full border-[10px] border-[#f7f7f3] bg-[#bbd0bd]"
+              className="absolute -bottom-4 right-8 h-14 w-14 rounded-full border-[10px] border-[#f8f7fc] bg-[#c9b9f3]"
               aria-hidden="true"
             />
           </div>
@@ -143,7 +143,7 @@ export default async function Home({
           <SyllabusWorkspace canSave={Boolean(user)} />
         </div>
 
-        <footer className="border-t border-[#dfe5df] pt-5 text-sm text-[#819187]">
+        <footer className="border-t border-[#e6e0ee] pt-5 text-sm text-[#8f879b]">
           Built for students balancing more than one class.
         </footer>
       </div>

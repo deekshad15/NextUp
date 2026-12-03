@@ -75,48 +75,48 @@ export default function NextUpCalendar() {
     : "This week";
 
   return (
-    <section className="mb-7 rounded-3xl border border-[#dfe7dd] bg-white p-4 shadow-[0_20px_60px_-45px_rgba(29,43,36,0.45)] sm:p-7">
-      <div className="flex flex-col gap-4 border-b border-[#edf0ec] pb-5 lg:flex-row lg:items-end lg:justify-between">
+    <section className="mb-7 rounded-3xl border border-[#e6e0ef] bg-white p-4 shadow-[0_20px_60px_-45px_rgba(29,43,36,0.45)] sm:p-7">
+      <div className="flex flex-col gap-4 border-b border-[#f0edf4] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59846a]">Your NextUp calendar</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6847c7]">Your NextUp calendar</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Coursework at a glance</h2>
-            <span className="rounded-full bg-[#eef5ee] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#52715b]">Saved in NextUp</span>
+            <span className="rounded-full bg-[#f1edfb] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#5b39b8]">Saved in NextUp</span>
           </div>
-          <p className="mt-2 text-sm text-[#718077]">A private coursework calendar. Adding tasks here does not change Google Calendar.</p>
+          <p className="mt-2 text-sm text-[#81798f]">A private coursework calendar. Adding tasks here does not change Google Calendar.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, -7) : value)} disabled={!weekStart} aria-label="Previous week" className="min-h-10 rounded-xl border border-[#dce3dc] px-3 text-sm font-medium text-[#395744] hover:bg-[#f7f9f6] disabled:opacity-50">Previous</button>
-          <button type="button" onClick={() => { const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; setWeekStart(getMondayDate(dateStringInTimeZone(new Date(), zone))); }} disabled={!weekStart} className="min-h-10 rounded-xl border border-[#dce3dc] px-4 text-sm font-medium text-[#395744] hover:bg-[#f7f9f6] disabled:opacity-50">Today</button>
-          <button type="button" onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, 7) : value)} disabled={!weekStart} aria-label="Next week" className="min-h-10 rounded-xl border border-[#dce3dc] px-3 text-sm font-medium text-[#395744] hover:bg-[#f7f9f6] disabled:opacity-50">Next</button>
+          <button type="button" onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, -7) : value)} disabled={!weekStart} aria-label="Previous week" className="min-h-10 rounded-xl border border-[#e2dced] px-3 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50">Previous</button>
+          <button type="button" onClick={() => { const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; setWeekStart(getMondayDate(dateStringInTimeZone(new Date(), zone))); }} disabled={!weekStart} className="min-h-10 rounded-xl border border-[#e2dced] px-4 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50">Today</button>
+          <button type="button" onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, 7) : value)} disabled={!weekStart} aria-label="Next week" className="min-h-10 rounded-xl border border-[#e2dced] px-3 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50">Next</button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 py-4">
         <h3 className="text-lg font-semibold">{weekLabel}</h3>
-        <p className="text-sm text-[#819187]">{tasks.length} saved {tasks.length === 1 ? "task" : "tasks"}{undatedCount ? ` · ${undatedCount} without a confirmed date` : ""}</p>
+        <p className="text-sm text-[#8f879b]">{tasks.length} saved {tasks.length === 1 ? "task" : "tasks"}{undatedCount ? ` · ${undatedCount} without a confirmed date` : ""}</p>
       </div>
 
       {error ? <p role="alert" className="mb-4 rounded-xl border border-[#e8c7c1] bg-[#fff7f5] px-4 py-3 text-sm text-[#873b31]">{error}</p> : null}
-      {loading ? <p role="status" className="rounded-2xl bg-[#f7f9f6] px-5 py-10 text-center text-sm text-[#718077]">Loading your NextUp coursework…</p> : null}
+      {loading ? <p role="status" className="rounded-2xl bg-[#f7f5fa] px-5 py-10 text-center text-sm text-[#81798f]">Loading your NextUp coursework…</p> : null}
       {!loading && !error ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {dates.map((date) => {
             const dateTasks = tasksByDate.get(date) ?? [];
             return (
-              <section key={date} aria-label={formatDayHeading(date, "UTC")} className="min-h-36 rounded-2xl border border-[#e9eee8] bg-white p-3">
-                <h4 className="mb-3 text-sm font-semibold text-[#395744]">{formatDayHeading(date, Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC")}</h4>
+              <section key={date} aria-label={formatDayHeading(date, "UTC")} className="min-h-36 rounded-2xl border border-[#eeeaf3] bg-white p-3">
+                <h4 className="mb-3 text-sm font-semibold text-[#4b19c8]">{formatDayHeading(date, Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC")}</h4>
                 {dateTasks.length ? (
                   <ul className="space-y-2">
                     {dateTasks.map((task) => (
-                      <li key={task.id} className="rounded-xl bg-[#edf4ed] px-3 py-2.5">
-                        <p className="break-words text-sm font-medium leading-5 text-[#263b2d]">{task.title}</p>
-                        <p className="mt-1 truncate text-[11px] leading-4 text-[#60766a]">{task.course_name}{task.due_time ? ` · ${task.due_time}${task.timezone ? ` ${task.timezone}` : ""}` : ""}</p>
+                      <li key={task.id} className="rounded-xl bg-[#f1edfa] px-3 py-2.5">
+                        <p className="break-words text-sm font-medium leading-5 text-[#302441]">{task.title}</p>
+                        <p className="mt-1 truncate text-[11px] leading-4 text-[#756987]">{task.course_name}{task.due_time ? ` · ${task.due_time}${task.timezone ? ` ${task.timezone}` : ""}` : ""}</p>
                         {task.status === "suggested" ? <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wide text-[#8b672e]">Suggested</span> : null}
                       </li>
                     ))}
                   </ul>
-                ) : <p className="text-xs text-[#9aa69f]">No coursework</p>}
+                ) : <p className="text-xs text-[#a59dab]">No coursework</p>}
               </section>
             );
           })}
@@ -124,29 +124,29 @@ export default function NextUpCalendar() {
       ) : null}
 
       {!loading && !error && tasks.length ? (
-        <div className="mt-6 border-t border-[#edf0ec] pt-5">
+        <div className="mt-6 border-t border-[#f0edf4] pt-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-[#294b38]">All saved coursework</h3>
-              <p className="mt-1 text-xs text-[#819187]">Every task from every syllabus, including dates outside this week.</p>
+              <h3 className="text-base font-semibold text-[#351b68]">All saved coursework</h3>
+              <p className="mt-1 text-xs text-[#8f879b]">Every task from every syllabus, including dates outside this week.</p>
             </div>
-            <span className="text-xs font-medium text-[#819187]">{tasks.length} total</span>
+            <span className="text-xs font-medium text-[#8f879b]">{tasks.length} total</span>
           </div>
           <ul className="mt-3 grid gap-2 md:grid-cols-2">
             {(showAllTasks ? tasks : tasks.slice(0, 6)).map((task) => (
-              <li key={`all-${task.id}`} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#e9eee8] bg-[#fbfcfa] px-3.5 py-3">
+              <li key={`all-${task.id}`} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#eeeaf3] bg-[#fcfbfe] px-3.5 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#304a38]">{task.title}</p>
-                  <p className="mt-1 truncate text-xs text-[#718077]">{task.course_name} · {formatSavedDate(task.due_date)}{task.due_time ? ` · ${task.due_time}` : ""}</p>
+                  <p className="truncate text-sm font-semibold text-[#3c2c5d]">{task.title}</p>
+                  <p className="mt-1 truncate text-xs text-[#81798f]">{task.course_name} · {formatSavedDate(task.due_date)}{task.due_time ? ` · ${task.due_time}` : ""}</p>
                 </div>
                 {task.due_date ? (
-                  <button type="button" onClick={() => setWeekStart(getMondayDate(task.due_date!))} className="shrink-0 rounded-lg border border-[#dce3dc] px-2.5 py-1.5 text-[11px] font-semibold text-[#52715b] hover:bg-white">View week</button>
+                  <button type="button" onClick={() => setWeekStart(getMondayDate(task.due_date!))} className="shrink-0 rounded-lg border border-[#e2dced] px-2.5 py-1.5 text-[11px] font-semibold text-[#5b39b8] hover:bg-white">View week</button>
                 ) : <span className="shrink-0 rounded-full bg-[#fff3e2] px-2.5 py-1 text-[10px] font-semibold text-[#946221]">Needs date</span>}
               </li>
             ))}
           </ul>
           {tasks.length > 6 ? (
-            <button type="button" onClick={() => setShowAllTasks((value) => !value)} className="mt-3 text-xs font-semibold text-[#52715b] underline decoration-[#bfd0c1] underline-offset-4">
+            <button type="button" onClick={() => setShowAllTasks((value) => !value)} className="mt-3 text-xs font-semibold text-[#5b39b8] underline decoration-[#d1c5ec] underline-offset-4">
               {showAllTasks ? "Show fewer" : `Show all ${tasks.length} tasks`}
             </button>
           ) : null}
@@ -154,7 +154,7 @@ export default function NextUpCalendar() {
       ) : null}
 
       {!loading && !error && !tasks.length ? (
-        <p className="mt-3 rounded-xl bg-[#f7f9f6] px-4 py-3 text-center text-sm text-[#7b897f]">Save coursework from a syllabus preview to start filling your calendar.</p>
+        <p className="mt-3 rounded-xl bg-[#f7f5fa] px-4 py-3 text-center text-sm text-[#847c91]">Save coursework from a syllabus preview to start filling your calendar.</p>
       ) : null}
     </section>
   );

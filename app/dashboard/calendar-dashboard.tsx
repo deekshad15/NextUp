@@ -131,21 +131,21 @@ export default function CalendarDashboard({ authNotice }: { authNotice?: string 
   const showReconnect = needsReconnect || Boolean(authNotice);
 
   return (
-    <section className="rounded-3xl border border-[#e1e7e0] bg-white p-4 shadow-[0_20px_60px_-45px_rgba(29,43,36,0.45)] sm:p-7">
-      <div className="flex flex-col gap-5 border-b border-[#edf0ec] pb-5 lg:flex-row lg:items-end lg:justify-between">
+    <section className="rounded-3xl border border-[#e8e2ef] bg-white p-4 shadow-[0_20px_60px_-45px_rgba(29,43,36,0.45)] sm:p-7">
+      <div className="flex flex-col gap-5 border-b border-[#f0edf4] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#59846a]">Your calendar</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6847c7]">Your calendar</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Week at a glance</h1>
-          <p className="mt-2 text-sm text-[#718077]">Showing times in {timeZone || "your calendar timezone"}.</p>
+          <p className="mt-2 text-sm text-[#81798f]">Showing times in {timeZone || "your calendar timezone"}.</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {calendars.length > 0 ? (
-            <label className="flex items-center gap-2 text-sm text-[#587063]">
+            <label className="flex items-center gap-2 text-sm text-[#706583]">
               <span className="sr-only">Google calendar</span>
               <select
                 value={calendarId}
                 onChange={(event) => selectCalendar(event.target.value)}
-                className="min-h-11 w-full rounded-xl border border-[#dce3dc] bg-white px-3 text-sm text-[#1d2b24] sm:w-60"
+                className="min-h-11 w-full rounded-xl border border-[#e2dced] bg-white px-3 text-sm text-[#252033] sm:w-60"
                 aria-label="Choose a Google calendar"
               >
                 {calendars.map((calendar) => (
@@ -162,20 +162,20 @@ export default function CalendarDashboard({ authNotice }: { authNotice?: string 
               onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, -7) : value)}
               disabled={!weekStart}
               aria-label="Previous week"
-              className="min-h-11 rounded-xl border border-[#dce3dc] px-3 text-sm font-medium text-[#395744] hover:bg-[#f7f9f6] disabled:opacity-50"
+              className="min-h-11 rounded-xl border border-[#e2dced] px-3 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50"
             >Previous</button>
             <button
               type="button"
               onClick={() => timeZone && setWeekStart(getMondayDate(dateStringInTimeZone(new Date(), timeZone)))}
               disabled={!timeZone}
-              className="min-h-11 rounded-xl border border-[#dce3dc] px-4 text-sm font-medium text-[#395744] hover:bg-[#f7f9f6] disabled:opacity-50"
+              className="min-h-11 rounded-xl border border-[#e2dced] px-4 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50"
             >Today</button>
             <button
               type="button"
               onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, 7) : value)}
               disabled={!weekStart}
               aria-label="Next week"
-              className="min-h-11 rounded-xl border border-[#dce3dc] px-3 text-sm font-medium text-[#395744] hover:bg-[#f7f9f6] disabled:opacity-50"
+              className="min-h-11 rounded-xl border border-[#e2dced] px-3 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50"
             >Next</button>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function CalendarDashboard({ authNotice }: { authNotice?: string 
 
       <div className="flex flex-wrap items-center justify-between gap-2 py-4">
         <h2 className="text-lg font-semibold">{formattedWeek}</h2>
-        {selectedCalendar ? <p className="text-sm text-[#819187]">{selectedCalendar.summary}</p> : null}
+        {selectedCalendar ? <p className="text-sm text-[#8f879b]">{selectedCalendar.summary}</p> : null}
       </div>
 
       {authNotice ? <p role="alert" className="mb-4 rounded-xl border border-[#e8c7c1] bg-[#fff7f5] px-4 py-3 text-sm text-[#873b31]">{authNotice}</p> : null}
@@ -192,41 +192,41 @@ export default function CalendarDashboard({ authNotice }: { authNotice?: string 
           <p>{error}</p>
           {showReconnect ? (
             <form action={signInWithGoogle} className="mt-3">
-              <button className="rounded-full bg-[#395744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#294335]">Reconnect Google Calendar</button>
+              <button className="rounded-full bg-[#4b19c8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#36129b]">Reconnect Google Calendar</button>
             </form>
           ) : null}
         </div>
       ) : null}
 
       {calendarLoading ? (
-        <p role="status" className="rounded-2xl bg-[#f7f9f6] px-5 py-10 text-center text-sm text-[#718077]">Loading your Google calendars…</p>
+        <p role="status" className="rounded-2xl bg-[#f7f5fa] px-5 py-10 text-center text-sm text-[#81798f]">Loading your Google calendars…</p>
       ) : null}
       {!calendarLoading && !error && eventsLoading ? (
-        <p role="status" className="rounded-2xl bg-[#f7f9f6] px-5 py-10 text-center text-sm text-[#718077]">Loading events for this week…</p>
+        <p role="status" className="rounded-2xl bg-[#f7f5fa] px-5 py-10 text-center text-sm text-[#81798f]">Loading events for this week…</p>
       ) : null}
       {!calendarLoading && !eventsLoading && !error && !dates.length ? (
-        <p role="status" className="rounded-2xl bg-[#f7f9f6] px-5 py-10 text-center text-sm text-[#718077]">Choose a calendar to see your week.</p>
+        <p role="status" className="rounded-2xl bg-[#f7f5fa] px-5 py-10 text-center text-sm text-[#81798f]">Choose a calendar to see your week.</p>
       ) : null}
       {!calendarLoading && !eventsLoading && !error && dates.length ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {dates.map((date) => {
             const dayEvents = days.get(date) ?? [];
             return (
-              <section key={date} aria-label={formatDayHeading(date, timeZone)} className={`min-h-40 rounded-2xl border p-3 ${date === today ? "border-[#8aaf91] bg-[#f5faf4]" : "border-[#e9eee8] bg-white"}`}>
-                <h3 className="mb-3 flex items-center justify-between text-sm font-semibold text-[#395744]">
+              <section key={date} aria-label={formatDayHeading(date, timeZone)} className={`min-h-40 rounded-2xl border p-3 ${date === today ? "border-[#9b85e5] bg-[#f6f3fc]" : "border-[#eeeaf3] bg-white"}`}>
+                <h3 className="mb-3 flex items-center justify-between text-sm font-semibold text-[#4b19c8]">
                   <span>{formatDayHeading(date, timeZone)}</span>
-                  {date === today ? <span className="rounded-full bg-[#e4f0e3] px-2 py-0.5 text-[10px] uppercase tracking-wide">Today</span> : null}
+                  {date === today ? <span className="rounded-full bg-[#ece6f8] px-2 py-0.5 text-[10px] uppercase tracking-wide">Today</span> : null}
                 </h3>
                 {dayEvents.length ? (
                   <ul className="space-y-2">
                     {dayEvents.map((event, index) => (
-                      <li key={`${event.id}-${date}-${index}`} className="rounded-xl bg-[#edf4ed] px-3 py-2.5">
-                        <p className="break-words text-sm font-medium leading-5 text-[#263b2d]">{event.title}</p>
-                        <p className="mt-1 text-xs leading-4 text-[#60766a]">{event.time}</p>
+                      <li key={`${event.id}-${date}-${index}`} className="rounded-xl bg-[#f1edfa] px-3 py-2.5">
+                        <p className="break-words text-sm font-medium leading-5 text-[#302441]">{event.title}</p>
+                        <p className="mt-1 text-xs leading-4 text-[#756987]">{event.time}</p>
                       </li>
                     ))}
                   </ul>
-                ) : <p className="text-xs text-[#9aa69f]">No events</p>}
+                ) : <p className="text-xs text-[#a59dab]">No events</p>}
               </section>
             );
           })}

@@ -24,17 +24,17 @@ export default async function Dashboard({
       : undefined;
 
   return (
-    <main className="min-h-screen bg-[#f7f7f3] px-4 py-5 text-[#1d2b24] sm:px-8 sm:py-8">
+    <main className="min-h-screen bg-[#f8f7fc] px-4 py-5 text-[#252033] sm:px-8 sm:py-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
             <Image src="/nextup-logo.png" alt="" width={40} height={40} priority />
-            <span>NextUp<span className="text-[#59846a]">.</span></span>
+            <span>NextUp<span className="text-[#6847c7]">.</span></span>
           </Link>
           <div className="flex items-center gap-3">
-            <span className="hidden max-w-56 truncate text-sm text-[#587063] sm:inline">{user.email}</span>
+            <span className="hidden max-w-56 truncate text-sm text-[#706583] sm:inline">{user.email}</span>
             <form action={signOut}>
-              <button className="rounded-full border border-[#dce3dc] px-4 py-2 text-sm font-medium text-[#395744] hover:bg-white">
+              <button className="rounded-full border border-[#e2dced] px-4 py-2 text-sm font-medium text-[#4b19c8] hover:bg-white">
                 Sign out
               </button>
             </form>
