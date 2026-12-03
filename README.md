@@ -1,6 +1,6 @@
 # NextUp
 
-NextUp turns course syllabi into structured coursework and deadlines. The repository combines a Next.js App Router frontend with the existing Python and Flask parser. The app is an early prototype; uploads and parsed results are not yet persisted.
+NextUp turns course syllabi into structured coursework and deadlines. The repository combines a Next.js App Router frontend with the existing Python and Flask parser. Syllabus files and extracted text are processed for parsing but are not retained. After review, signed-in users can save parsed coursework to the private NextUp calendar; this does not create or change Google Calendar events.
 
 ## Architecture
 
@@ -55,7 +55,7 @@ Requirements: Node.js 20.9 or newer, Python 3.9 or newer for local Flask develop
 
 The GitHub repository is connected to a Vercel Hobby project. Pushes to the production branch deploy automatically, and pull requests receive preview deployments. The current production deployment is [nextup-deeksha-s-vercel.vercel.app](https://nextup-deeksha-s-vercel.vercel.app). Configure `GENAI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_SITE_URL` in the Vercel project’s environment settings. `NEXT_PUBLIC_SITE_URL` should be the deployed origin, without a trailing slash. Never commit actual credentials. The Supabase service-role key and Google client secret must remain server-only.
 
-In Google Cloud, enable the Google Calendar API, configure the OAuth consent screen as External and in Testing, and add teammate accounts as test users. Create a Web OAuth client and add the Supabase Auth callback URL shown in the Supabase Google provider settings as an authorized redirect URI. Then enable Google in Supabase Auth with that client ID and secret. Apply the profile migration with `supabase db push` before testing sign-in. Add the deployed callback URL (`https://<your-domain>/auth/callback`) to Supabase Auth's redirect URL allowlist.
+In Google Cloud, enable the Google Calendar API, configure the OAuth consent screen as External and in Testing, and add teammate accounts as test users. Create a Web OAuth client and add the Supabase Auth callback URL shown in the Supabase Google provider settings as an authorized redirect URI. Then enable Google in Supabase Auth with that client ID and secret. Apply the Supabase migrations with `supabase db push` before testing sign-in or saving coursework. Add the deployed callback URL (`https://<your-domain>/auth/callback`) to Supabase Auth's redirect URL allowlist.
 
 ## Evaluation helpers
 

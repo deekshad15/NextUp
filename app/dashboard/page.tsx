@@ -1,5 +1,7 @@
 import { signOut } from "@/app/actions";
 import CalendarDashboard from "@/app/dashboard/calendar-dashboard";
+import SyllabusWorkspace from "@/app/dashboard/syllabus-workspace";
+import NextUpCalendar from "@/app/dashboard/nextup-calendar";
 import { createClient } from "@/lib/supabase/server";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,6 +40,8 @@ export default async function Dashboard({
             </form>
           </div>
         </header>
+        <SyllabusWorkspace canSave />
+        <NextUpCalendar />
         <CalendarDashboard authNotice={authNotice} />
       </div>
     </main>

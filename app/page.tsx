@@ -1,5 +1,6 @@
 import { signInWithGoogle, signOut } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
+import SyllabusWorkspace from "@/app/dashboard/syllabus-workspace";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -83,12 +84,17 @@ export default async function Home({
               NextUp turns course syllabi into a plan for assignments, exams,
               and deadlines. The first version is taking shape.
             </p>
-            <div className="mt-10 flex items-center gap-3 text-sm font-medium text-[#395744]">
-              <span
-                className="h-2.5 w-2.5 rounded-full bg-[#73a481]"
-                aria-hidden="true"
-              />
-              Prototype in progress
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <a
+                href="#syllabus-demo"
+                className="rounded-full bg-[#395744] px-5 py-3 text-sm font-semibold text-white hover:bg-[#294335]"
+              >
+                Try the syllabus demo
+              </a>
+              <span className="flex items-center gap-2 text-sm font-medium text-[#587063]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#73a481]" aria-hidden="true" />
+                Prototype in progress
+              </span>
             </div>
           </div>
 
@@ -132,6 +138,10 @@ export default async function Home({
             />
           </div>
         </section>
+
+        <div id="syllabus-demo" className="scroll-mt-6 pb-10">
+          <SyllabusWorkspace canSave={Boolean(user)} />
+        </div>
 
         <footer className="border-t border-[#dfe5df] pt-5 text-sm text-[#819187]">
           Built for students balancing more than one class.
