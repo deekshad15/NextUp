@@ -55,6 +55,24 @@ export async function GET() {
   return NextResponse.json({ tasks }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
+export async function DELETE() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Sign in to reset your NextUp calendar." }, { status: 401 });
+
+  const { data, error } = await supabase
+    .from("courses")
+    .delete()
+    .eq("user_id", user.id)
+    .select("id");
+
+  if (error) {
+    return NextResponse.json({ error: "Could not reset your NextUp calendar." }, { status: 500 });
+  }
+
+  return NextResponse.json({ deletedCourses: data?.length ?? 0 });
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

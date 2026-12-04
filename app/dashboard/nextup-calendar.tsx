@@ -34,6 +34,10 @@ export default function NextUpCalendar() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showAllTasks, setShowAllTasks] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -49,6 +53,39 @@ export default function NextUpCalendar() {
       setLoading(false);
     }
   }, []);
+
+  async function deleteTask(task: NextUpTask) {
+    if (!window.confirm(`Delete “${task.title}” from your NextUp calendar?`)) return;
+    setDeletingTaskId(task.id);
+    setActionError("");
+    try {
+      const response = await fetch(`/api/tasks/${encodeURIComponent(task.id)}`, { method: "DELETE" });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(body.error || "Could not delete this task.");
+      setTasks((current) => current.filter((item) => item.id !== task.id));
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : "Could not delete this task.");
+    } finally {
+      setDeletingTaskId(null);
+    }
+  }
+
+  async function resetCalendar() {
+    setResetting(true);
+    setActionError("");
+    try {
+      const response = await fetch("/api/tasks", { method: "DELETE" });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(body.error || "Could not reset your NextUp calendar.");
+      setTasks([]);
+      setShowAllTasks(false);
+      setConfirmReset(false);
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : "Could not reset your NextUp calendar.");
+    } finally {
+      setResetting(false);
+    }
+  }
 
   useEffect(() => {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -85,10 +122,11 @@ export default function NextUpCalendar() {
           </div>
           <p className="mt-2 text-sm text-[#81798f]">A private coursework calendar. Adding tasks here does not change Google Calendar.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, -7) : value)} disabled={!weekStart} aria-label="Previous week" className="min-h-10 rounded-xl border border-[#e2dced] px-3 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50">Previous</button>
           <button type="button" onClick={() => { const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; setWeekStart(getMondayDate(dateStringInTimeZone(new Date(), zone))); }} disabled={!weekStart} className="min-h-10 rounded-xl border border-[#e2dced] px-4 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50">Today</button>
           <button type="button" onClick={() => setWeekStart((value) => value ? shiftCalendarDate(value, 7) : value)} disabled={!weekStart} aria-label="Next week" className="min-h-10 rounded-xl border border-[#e2dced] px-3 text-sm font-medium text-[#4b19c8] hover:bg-[#f7f5fa] disabled:opacity-50">Next</button>
+          {tasks.length ? <button type="button" onClick={() => setConfirmReset(true)} disabled={resetting || Boolean(deletingTaskId)} className="min-h-10 rounded-xl border border-[#e8c7c1] px-3 text-sm font-semibold text-[#873b31] hover:bg-[#fff7f5] disabled:opacity-50">Reset calendar</button> : null}
         </div>
       </div>
 
@@ -98,6 +136,19 @@ export default function NextUpCalendar() {
       </div>
 
       {error ? <p role="alert" className="mb-4 rounded-xl border border-[#e8c7c1] bg-[#fff7f5] px-4 py-3 text-sm text-[#873b31]">{error}</p> : null}
+      {actionError ? <p role="alert" className="mb-4 rounded-xl border border-[#e8c7c1] bg-[#fff7f5] px-4 py-3 text-sm text-[#873b31]">{actionError}</p> : null}
+      {confirmReset ? (
+        <div role="group" aria-labelledby="reset-calendar-title" aria-describedby="reset-calendar-description" className="mb-4 flex flex-col gap-3 rounded-2xl border border-[#e8c7c1] bg-[#fff7f5] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 id="reset-calendar-title" className="text-sm font-semibold text-[#873b31]">Reset your NextUp calendar?</h3>
+            <p id="reset-calendar-description" className="mt-1 text-xs leading-5 text-[#7b5a56]">This removes all saved courses and tasks from NextUp. It does not change Google Calendar and cannot be undone.</p>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={() => setConfirmReset(false)} disabled={resetting} className="min-h-10 rounded-lg border border-[#e8c7c1] px-3 text-xs font-semibold text-[#873b31] disabled:opacity-50">Cancel</button>
+            <button type="button" onClick={resetCalendar} disabled={resetting} className="min-h-10 rounded-lg bg-[#873b31] px-3 text-xs font-semibold text-white disabled:opacity-60">{resetting ? "Resetting…" : "Reset calendar"}</button>
+          </div>
+        </div>
+      ) : null}
       {loading ? <p role="status" className="rounded-2xl bg-[#f7f5fa] px-5 py-10 text-center text-sm text-[#81798f]">Loading your NextUp coursework…</p> : null}
       {!loading && !error ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
@@ -110,7 +161,10 @@ export default function NextUpCalendar() {
                   <ul className="space-y-2">
                     {dateTasks.map((task) => (
                       <li key={task.id} className="rounded-xl bg-[#f1edfa] px-3 py-2.5">
-                        <p className="break-words text-sm font-medium leading-5 text-[#302441]">{task.title}</p>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="break-words text-sm font-medium leading-5 text-[#302441]">{task.title}</p>
+                          <button type="button" onClick={() => void deleteTask(task)} disabled={deletingTaskId === task.id || resetting} aria-label={`Delete ${task.title}`} className="shrink-0 text-[10px] font-semibold text-[#873b31] underline decoration-[#e8c7c1] underline-offset-2 disabled:opacity-50">{deletingTaskId === task.id ? "Deleting…" : "Delete"}</button>
+                        </div>
                         <p className="mt-1 truncate text-[11px] leading-4 text-[#756987]">{task.course_name}{task.due_time ? ` · ${task.due_time}${task.timezone ? ` ${task.timezone}` : ""}` : ""}</p>
                         {task.status === "suggested" ? <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wide text-[#8b672e]">Suggested</span> : null}
                       </li>
@@ -139,9 +193,12 @@ export default function NextUpCalendar() {
                   <p className="truncate text-sm font-semibold text-[#3c2c5d]">{task.title}</p>
                   <p className="mt-1 truncate text-xs text-[#81798f]">{task.course_name} · {formatSavedDate(task.due_date)}{task.due_time ? ` · ${task.due_time}` : ""}</p>
                 </div>
-                {task.due_date ? (
-                  <button type="button" onClick={() => setWeekStart(getMondayDate(task.due_date!))} className="shrink-0 rounded-lg border border-[#e2dced] px-2.5 py-1.5 text-[11px] font-semibold text-[#5b39b8] hover:bg-white">View week</button>
-                ) : <span className="shrink-0 rounded-full bg-[#fff3e2] px-2.5 py-1 text-[10px] font-semibold text-[#946221]">Needs date</span>}
+                <div className="flex shrink-0 items-center gap-2">
+                  {task.due_date ? (
+                    <button type="button" onClick={() => setWeekStart(getMondayDate(task.due_date!))} className="rounded-lg border border-[#e2dced] px-2.5 py-1.5 text-[11px] font-semibold text-[#5b39b8] hover:bg-white">View week</button>
+                  ) : <span className="rounded-full bg-[#fff3e2] px-2.5 py-1 text-[10px] font-semibold text-[#946221]">Needs date</span>}
+                  <button type="button" onClick={() => void deleteTask(task)} disabled={deletingTaskId === task.id || resetting} aria-label={`Delete ${task.title}`} className="rounded-lg border border-[#e8c7c1] px-2.5 py-1.5 text-[11px] font-semibold text-[#873b31] hover:bg-[#fff7f5] disabled:opacity-50">{deletingTaskId === task.id ? "Deleting…" : "Delete"}</button>
+                </div>
               </li>
             ))}
           </ul>
